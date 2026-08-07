@@ -136,5 +136,7 @@ If a page looks sparse or a metric is taking time to populate:
 Pair this walkthrough with:
 
 - [demo-runbook.md](<local path>)
+- [demo-script.md](<local path>)
+- [demo-asset-bundle.md](<local path>)
 - [guided_demo_scenarios.md](<local path>)
 - [demo-visual-regression.md](<local path>)
