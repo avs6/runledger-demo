@@ -2,7 +2,7 @@
 Scenario: an internal coding assistant running entirely on local Ollama models.
 
 Shows that **local inference still costs money** — qwen2.5-coder and deepseek-r1 are
-priced in scripts/pricing.yaml (GPU/infra cost), so this workspace accrues real spend,
+priced in scripts/configs/pricing.yaml (GPU/infra cost), so this workspace accrues real spend,
 budgets bite, and cost-per-outcome is measurable even with no hosted provider.
 """
 

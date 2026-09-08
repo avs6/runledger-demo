@@ -1,9 +1,8 @@
-# Part 3 · Quality & Experiments
+# Quality & Evaluation
 
-*Prerequisite: Part 1 done. Some runs from Part 2 help but aren't required.*
+*Some runs from the [Observability](./observability.md) lab help but aren't required.*
 
-This part is about **quality**: managing prompts, scoring runs, and choosing models with
-evidence. First, the distinction that trips everyone up.
+Manage prompts, score runs, and choose models with evidence.
 
 ## Evaluation vs Experiments vs Replay
 
@@ -20,7 +19,7 @@ Replay estimates the cost of a what-if.**
 
 ---
 
-## 3.1 · Prompts
+## Prompts
 
 **Goal:** version your prompts and promote them like code.
 
@@ -34,11 +33,9 @@ Replay estimates the cost of a what-if.**
 4. On the prompt's detail page, watch **per-version metrics** fill in (run count, avg cost,
    avg score).
 
-🔎 Prompts become measurable artifacts — you can see if v2 actually beat v1 in production.
-
 ---
 
-## 3.2 · Evaluation (grade live runs)
+## Evaluation (grade live runs)
 
 **Goal:** attach quality scores to real traffic automatically.
 
@@ -49,11 +46,9 @@ Replay estimates the cost of a what-if.**
 3. See scores under **Evaluation → Scores**, and the **cost-quality** / **best-value model**
    charts populate.
 
-🔎 This scores what already happened. It doesn't call new models — it judges your runs.
-
 ---
 
-## 3.3 · Datasets
+## Datasets
 
 **Goal:** build a fixed test set with known-good answers.
 
@@ -61,11 +56,9 @@ Open **Datasets → Import** and load [`samples/dataset_support_faq.json`](./sam
 (10 support questions with reference answers). This is the *controlled* input an Experiment
 will run against — unlike Evaluation, it's not your live traffic.
 
-🔎 A dataset = inputs + `expected_output`. It's your regression suite for agents.
-
 ---
 
-## 3.4 · Experiments (choose a model before shipping)
+## Experiments (choose a model before shipping)
 
 **Goal:** run one prompt over the dataset across several models and compare.
 
@@ -76,36 +69,27 @@ will run against — unlike Evaluation, it's not your live traffic.
    - **Models:** add two to compare, e.g.
      `llama3.2` (ollama) labelled *cheap*, and `qwen2.5-coder:14b` (ollama) labelled *bigger*
 2. **Run** the experiment. It executes the prompt over all 10 items for each model and scores
-   the outputs. Re-run it a few times if you want to see variance between runs.
+   the outputs.
 3. Open **results**: `avg_score` and cost **per model**. The cheaper model that still clears
    your quality bar is the one to ship.
 
-🔎 This is the only one of the three that actually **calls the models** — it's an offline
-bake-off. No production traffic is touched.
-
 ---
 
-## 3.5 · Replay (cost of a what-if)
+## Replay (cost of a what-if)
 
 **Goal:** estimate what a config change would have cost on real past traffic.
 
-1. Open **Replay**. Create a **dataset of run IDs** — a saved slice of past runs (e.g. your
-   last support-chat runs).
+1. Open **Replay**. Create a **dataset of run IDs** — a saved slice of past runs.
 2. Create a **Replay experiment** with a **config delta** — e.g. "what if these had run on
    `llama3.2` instead of the current model?"
 3. **Run** it → RunLedger projects the cost. No models are called; it's arithmetic over the
    recorded token counts and the pricing catalog.
+4. Click **Recommend Route** on a result row to create a route recommendation that feeds
+   back into Gateway routing decisions.
 
-4. On the results table, click **Recommend Route** on a config row to create a route
-   recommendation. This feeds back into the Gateway routing decisions.
-
-🔎 Replay answers cost questions retrospectively. Pair it with Experiments (which proves the
-cheaper model is *good enough*) to justify a switch: *"good enough" (Experiment) **and**
-"X% cheaper across last month's traffic" (Replay).* The **Recommend Route** button closes the
-loop — evidence-based model switching from replay to production.
+Replay answers cost questions retrospectively. Pair it with Experiments (which proves the
+cheaper model is *good enough*) to justify a switch.
 
 ---
 
-✅ **End of Part 3.** You can version prompts, auto-grade live runs, bake off models on a
-dataset, project the cost of a change, and recommend routes from evidence. Next:
-**[Part 4 · Optimization layer](./part4_optimization.md)**.
+Next: [Optimization](./optimization.md)

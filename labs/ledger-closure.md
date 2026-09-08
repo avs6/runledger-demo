@@ -1,7 +1,6 @@
-# Part 13 - Ledger Closure
+# Ledger Closure
 
-This lab exercises the Bundle D compliance-close workflow from the operator
-point of view.
+Exercises the compliance-close workflow from the operator's point of view.
 
 ## Goal
 

@@ -1,7 +1,6 @@
-# Part 13 - Billing And Reconciliation
+# Billing & Reconciliation
 
-This lab exercises the Bundle B billing workflow end to end from the operator
-point of view.
+Exercises the billing workflow end to end from the operator's point of view.
 
 ## Goal
 

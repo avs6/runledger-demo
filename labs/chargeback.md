@@ -1,7 +1,6 @@
-# Part 13 - Chargeback
+# Chargeback
 
-This lab exercises the Bundle C chargeback workflow end to end from the operator
-point of view.
+Exercises the chargeback allocation workflow end to end.
 
 ## Goal
 

@@ -7,41 +7,39 @@ traffic lands through `/ingest/v1/batch`.
 
 ## Default demo mode
 
-`scripts/full_simulate.py` now defaults to local-only Ollama scenarios and a 3x
+`run_demo.py full-simulate` defaults to local-only Ollama scenarios and a 3x
 traffic multiplier:
 
 ```bash
-uv run python scripts/full_simulate.py
+python scripts/run_demo.py full-simulate
 ```
 
 That creates four org/workspace pairs and roughly 1,770 synthetic local-model runs.
-It imports `scripts/pricing.yaml`, which is intentionally Ollama-only, so the demo
+It imports `scripts/configs/pricing.yaml`, which is intentionally Ollama-only, so the demo
 does not need OpenAI, Anthropic, Gemini, or any other hosted-provider key.
 
 Default simulator logins:
 
 | Account | Password | Notes |
 |---|---|---|
-| `admin@runledger.local` | `runledger` | Platform admin created by `full_simulate.py`. |
+| `admin@runledger.local` | `runledger` | Platform admin created by the simulator. |
 | `admin@<scenario-slug>.example.com` | `Sim-Passw0rd!` | Org admin for each scenario org. Example: `admin@helpdesk-local.example.com`. |
 
 Use these only when you intentionally want broader coverage:
 
 ```bash
-uv run python scripts/full_simulate.py --traffic-multiplier 5
-uv run python scripts/full_simulate.py --scenario-set all
-uv run python scripts/full_simulate.py --scenario-set hosted
+python scripts/run_demo.py full-simulate -- --traffic-multiplier 5
+python scripts/run_demo.py full-simulate -- --scenario-set all
 ```
 
-This is the primary automated demo profile surfaced by the dashboard's Phase 13
-`Demo Mode`. The manual labs remain separate on purpose, and the quick REST-only
-seed is available from `scripts/seed_demo.py` when you want the canonical
-HomeLab + LocalAIAgentStack foundation quickly.
+This is the primary automated demo profile. The manual labs remain separate on
+purpose, and the quick REST-only seed is available from `run_demo.py seed-demo`
+when you want the canonical HomeLab + LocalAIAgentStack foundation quickly.
 
 For presenter-friendly paths after seeding, use:
 
-- [`labs/guided_demo_scenarios.md`](./labs/guided_demo_scenarios.md)
-- [`labs/sales_engineering_walkthrough.md`](./labs/sales_engineering_walkthrough.md)
+- [`labs/guided_demo_scenarios.md`](../../labs/guided_demo_scenarios.md)
+- [`labs/sales_engineering_walkthrough.md`](../../labs/sales_engineering_walkthrough.md)
 
 ## Bundled local scenarios
 
@@ -55,12 +53,6 @@ For presenter-friendly paths after seeding, use:
 | `ollama/06_intelligence` | IntelliOps / ML Intelligence | `qwen2.5-coder:14b`, `deepseek-r1:14b`, `llama3.2` | Anomaly detection, cost/token forecasting, Top-K analysis, pattern recognition, complexity scoring, cost-per-outcome, adaptive alerts, ML dashboard |
 | `ollama/07_advanced_budgets` | BudgetLabs / Advanced Budgets | `qwen2.5-coder:14b`, `deepseek-r1:14b`, `llama3.2` | Budget tiers (Free/Starter/Pro/Enterprise), model-specific budgets with wildcards, temporary overrides with auto-expiry, throttle/fallback enforcement, billing summary |
 
-## Hosted scenarios
-
-The `hosted/` folder is kept as optional reference material for mixed-provider demos.
-Those scenarios are no longer part of the default run because the current local demo
-uses only `scripts/pricing.yaml`, and that catalog is Ollama-only.
-
 ## LocalAI Agent Stack integration scenarios
 
 The LocalAI integration is separate from the default scenario library because it is
@@ -69,23 +61,23 @@ meant to connect to another local repo and keep its generated API keys private.
 Use these helpers from the repo root:
 
 ```powershell
-python scripts\localai\bootstrap_runledger_org.py
-python scripts\localai\inject_mcp_configs.py
-python scripts\localai\localai_s3_backup.py backup
-python scripts\localai\generate_agent_traffic.py --workspace "Python Console" --source python-console
-python scripts\localai\generate_otlp_traffic.py --workspace "Open WebUI" --source open-webui-otel
+python scripts\run_demo.py localai
+python scripts\run_demo.py localai --inject
+python scripts\run_demo.py backup
+python scripts\run_demo.py traffic --workspace "Python Console" --source python-console
+python scripts\run_demo.py otlp-traffic --workspace "Open WebUI" --source open-webui-otel
 ```
 
 That creates the `LocalAI Agent Stack` org and separate workspaces for LiteLLM,
 Open WebUI, OpenHands, LangGraph, Hermes Agent, Claude Desktop, OpenAI Codex,
-Python Console, and Backup Restore Lab. See [`../README.md`](../README.md) for the
+Python Console, and Backup Restore Lab. See [`../../README.md`](../../README.md) for the
 full runbook, including S3 backup/restore, SDK-style traffic, OTLP trace ingestion,
 and why Claude/Codex use MCP or wrappers for out-of-band telemetry unless a spawned
 tool can be routed through the Gateway.
 
 ## Writing a scenario
 
-Create a file in any folder, usually under `scripts/scenarios/ollama/`:
+Create a file in any folder, usually under `scripts/core/scenarios/ollama/`:
 
 ```python
 from scenarios._base import Sim
@@ -171,11 +163,11 @@ Defined in `_base.py`; every method maps to a real API call and is best-effort.
 | `revoke_budget_override(budget_id, override_id)` | Revoke an active override immediately |
 | `get_billing_summary(months=)` | Billable vs non-billable cost breakdown by period |
 
-## Billing labs
+## FinOps labs
 
-- `labs/part13_billing_reconciliation.md`
-  Covers the Bundle B workflow: period creation, reconciliation review, adjustment lifecycle, shared-cost policy management, and signed export verification.
-- `labs/part13_chargeback.md`
-  Covers the Bundle C workflow: chargeback rule CRUD, report review, workflow-tag allocation, and finance-ready CSV/JSON exports.
-- `labs/part13_ledger_closure.md`
-  Covers the Bundle D workflow: compliance closure readiness, ledger verification, and the evidence chain across billing, chargeback, backup, and audit.
+- [`labs/billing-reconciliation.md`](../../labs/billing-reconciliation.md)
+  Period creation, reconciliation review, adjustment lifecycle, shared-cost policy management, and signed export verification.
+- [`labs/chargeback.md`](../../labs/chargeback.md)
+  Chargeback rule CRUD, report review, workflow-tag allocation, and finance-ready CSV/JSON exports.
+- [`labs/ledger-closure.md`](../../labs/ledger-closure.md)
+  Compliance closure readiness, ledger verification, and the evidence chain across billing, chargeback, backup, and audit.

@@ -231,7 +231,7 @@ def run(sim: Sim) -> None:
 
     ws.add_alert("Support budget breach", "spend_velocity", "gt", 5.0)
 
-    # ── Phase 13: governance & finops ───────────────────────────────────────
+    # ── Governance & FinOps ─────────────────────────────────────────────────
     ws.create_approval_request(
         "budget_increase",
         "Black Friday traffic — raise daily cap to $20",

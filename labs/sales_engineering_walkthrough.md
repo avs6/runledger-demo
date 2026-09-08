@@ -23,7 +23,7 @@ By the end of the walkthrough, the audience should believe three things:
 
 ## Pre-Demo Checklist
 
-- Run `Seed Demo Data` with the `Full Simulator` profile.
+- Seed: `python scripts/run_demo.py full-simulate`
 - Wait for the status to show `completed`.
 - Keep these tabs ready:
   - `Dashboard`
@@ -34,7 +34,7 @@ By the end of the walkthrough, the audience should believe three things:
   - `Approvals`
   - `MCP`
   - `Runbooks`
-- Keep [guided_demo_scenarios.md](<local path>) open for recovery prompts.
+- Keep [guided_demo_scenarios.md](guided_demo_scenarios.md) open for recovery prompts.
 
 ## Demo Arc
 
@@ -135,8 +135,8 @@ If a page looks sparse or a metric is taking time to populate:
 
 Pair this walkthrough with:
 
-- [demo-runbook.md](<local path>)
-- [demo-script.md](<local path>)
-- [demo-asset-bundle.md](<local path>)
-- [guided_demo_scenarios.md](<local path>)
-- [demo-visual-regression.md](<local path>)
+- [demo-runbook.md](../../../docs/demo-runbook.md)
+- [demo-script.md](../../../docs/demo-script.md)
+- [demo-asset-bundle.md](../../../docs/demo-asset-bundle.md)
+- [guided_demo_scenarios.md](guided_demo_scenarios.md)
+- [demo-visual-regression.md](../../../docs/demo-visual-regression.md)

@@ -4,10 +4,10 @@ Use these guided scenarios after running either `Full Simulator` or `Quick Seed`
 They are designed to tell a clean before/after story without requiring live customer
 data or external model credentials.
 
-Recommended setup on Friday, August 7, 2026:
+Recommended setup:
 
-1. Use `Reset Demo Data` from the dashboard, or run `python -m scripts.demo_mode reset`.
-2. Use `Seed Demo Data` with the `Full Simulator` profile for the richest story.
+1. Reset: `python scripts/run_demo.py cleanup`
+2. Seed: `python scripts/run_demo.py full-simulate` for the richest story.
 3. Open the dashboard in this order:
    - `Dashboard`
    - `Request Flow`

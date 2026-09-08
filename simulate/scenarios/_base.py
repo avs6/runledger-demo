@@ -29,10 +29,10 @@ from typing import Any
 import httpx
 import yaml
 
-# The simulation pricing catalog. Loaded from scripts/pricing.yaml so the cost of every
-# ingested run matches the catalog that full_simulate imports into RunLedger — including
-# your priced local Ollama models. Edit scripts/pricing.yaml to change either.
-PRICING_FILE = Path(__file__).resolve().parent.parent / "pricing.yaml"
+# The simulation pricing catalog. Loaded from scripts/configs/pricing.yaml so the cost
+# of every ingested run matches the catalog that full_simulate imports into RunLedger —
+# including your priced local Ollama models. Edit scripts/configs/pricing.yaml to change.
+PRICING_FILE = Path(__file__).resolve().parent.parent.parent / "configs" / "pricing.yaml"
 
 # (input $/1M, output $/1M) per model, and provider per model — built from the YAML.
 PRICING: dict[str, tuple[float, float]] = {}
@@ -47,7 +47,7 @@ OPTIMIZATION_TYPES: list[tuple[str, str, float]] = [
 
 
 def _load_pricing() -> None:
-    """Populate PRICING / PROVIDER_OF from scripts/pricing.yaml (best-effort)."""
+    """Populate PRICING / PROVIDER_OF from scripts/configs/pricing.yaml (best-effort)."""
     try:
         doc = yaml.safe_load(PRICING_FILE.read_text(encoding="utf-8")) or {}
     except Exception:  # noqa: BLE001 — fall back to an empty catalog
@@ -1034,7 +1034,7 @@ class Workspace:
             key=self.admin_key or self.key,
         ) or {}
 
-    # ── Phase 14: Guardrails ─────────────────────────────────────────────────
+    # ── Guardrails ──────────────────────────────────────────────────────────
 
     def upsert_capture_policy_scope(
         self,

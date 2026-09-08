@@ -3,16 +3,15 @@
 Populate a whole RunLedger cluster from the REST API by running every scenario.
 
 By default it first resets the stack to a blank slate (truncate), then bootstraps a
-platform admin and runs every scenario under ``scripts/scenarios/`` — each creates its
+platform admin and runs every scenario under ``scripts/core/scenarios/`` — each creates its
 own org + workspace and fills it with runs, gateway routes, budgets, outcomes, scores,
 and alerts, exactly as a real client would.
 
-    python scripts/full_simulate.py                 # clean (truncate) + simulate local Ollama traffic
-    python scripts/full_simulate.py --hard-clean     # wipe every volume AND remove all orgs/users/
-                                                     #   keys first, then simulate
-    python scripts/full_simulate.py --no-clean       # add data on top of what's already there
-    python scripts/full_simulate.py --scenario-set all
-    python scripts/full_simulate.py --traffic-multiplier 5
+    python scripts/run_demo.py full-simulate
+    python scripts/run_demo.py full-simulate -- --hard-clean
+    python scripts/run_demo.py full-simulate -- --no-clean
+    python scripts/run_demo.py full-simulate -- --scenario-set all
+    python scripts/run_demo.py full-simulate -- --traffic-multiplier 5
 
 The default clean preserves your admin login + provider pricing; --hard-clean removes every
 org / user / key too (provider pricing is kept). A fresh admin is bootstrapped either way.
@@ -41,8 +40,8 @@ from scenarios._base import Sim, say  # noqa: E402
 
 
 def _import_pricing(sim: Sim) -> None:
-    """Upload scripts/pricing.yaml to the provider-pricing catalog (best-effort)."""
-    path = Path(__file__).resolve().parent / "pricing.yaml"
+    """Upload configs/pricing.yaml to the provider-pricing catalog (best-effort)."""
+    path = Path(__file__).resolve().parent.parent / "configs" / "pricing.yaml"
     if not path.exists() or not sim.platform_key:
         return
     try:
@@ -365,7 +364,7 @@ def main() -> None:
     ap.add_argument("--org-name", default="RunLedger", help="name for the default (platform) org")
     ap.add_argument(
         "--scenario-set",
-        choices=("ollama", "all", "hosted"),
+        choices=("ollama", "all"),
         default="ollama",
         help="scenario category to run; default is local-only Ollama traffic",
     )
@@ -421,15 +420,15 @@ def main() -> None:
         except Exception as exc:  # noqa: BLE001 — one scenario shouldn't sink the rest
             say(f"  ! scenario {mod.NAME} failed: {exc}", "y")
 
-    # 4. Phase 13 governance & finops seeding (cross-workspace).
-    say("\n→ seeding Phase 13 governance & finops features", "b")
+    # 4. Governance & finops seeding (cross-workspace).
+    say("\n→ seeding governance & finops features", "b")
     for ws in sim.workspaces:
         if not ws.key:
             continue
         ws.get_governance_audit_pack()
 
-    # 5. Phase 14 guardrails seeding (cross-workspace baseline content filters).
-    say("\n→ seeding Phase 14 guardrails across all workspaces", "b")
+    # 5. Guardrails seeding (cross-workspace baseline content filters).
+    say("\n→ seeding guardrails across all workspaces", "b")
     baseline_filters = [
         {"filter_name": "code_injection", "severity": "high", "enabled": True},
         {"filter_name": "data_exfiltration", "severity": "high", "enabled": True},
@@ -447,8 +446,8 @@ def main() -> None:
         except Exception:  # noqa: BLE001
             pass
 
-    # 6. Phase 15 ML intelligence seeding (generate forecasts for each workspace).
-    say("\n→ seeding Phase 15 ML intelligence (forecasts, top-K, patterns)", "b")
+    # 6. ML intelligence seeding (generate forecasts for each workspace).
+    say("\n→ seeding ML intelligence (forecasts, top-K, patterns)", "b")
     for ws in sim.workspaces:
         if not ws.key:
             continue

@@ -1,6 +1,6 @@
-# Part 10 - ML Intelligence Layer
+# ML Intelligence
 
-*Prerequisite: Part 1 done. A workspace with at least 7 days of ingested run data.*
+*Use a workspace with at least 7 days of ingested run data.*
 
 RunLedger's ML Intelligence layer adds anomaly detection, cost forecasting, Top-K
 analysis, pattern recognition, complexity scoring, and cost-per-outcome optimization.
@@ -8,7 +8,7 @@ All models run locally using classical ML/stats — no GPU or LLM dependency.
 
 ---
 
-## 10.1 - Anomaly Detection
+## Anomaly Detection
 
 **Goal:** detect cost spikes, latency regressions, error rate spikes, and cache hit drops.
 
@@ -57,7 +57,7 @@ the ML model registry and versioned.
 
 ---
 
-## 10.2 - Cost Forecasting
+## Cost Forecasting
 
 **Goal:** predict future cost and token usage with confidence intervals.
 
@@ -93,7 +93,7 @@ R-squared) and the `method` field showing which method won the competition
 
 ---
 
-## 10.3 - Top-K Analysis
+## Top-K Analysis
 
 **Goal:** find the most expensive users, models, intents, and providers with
 period-over-period change detection.
@@ -120,7 +120,7 @@ top-K, or changed by more than 50%.
 
 ---
 
-## 10.4 - Pattern Recognition
+## Pattern Recognition
 
 **Goal:** classify usage patterns to improve forecast method selection.
 
@@ -147,7 +147,7 @@ Pattern types:
 
 ---
 
-## 10.5 - Complexity Scoring
+## Complexity Scoring
 
 **Goal:** score request complexity using gradient boosting on observable features.
 
@@ -170,7 +170,7 @@ latency_ms. Complexity tiers: `simple`, `medium`, `complex`, `reasoning`.
 
 ---
 
-## 10.6 - Cost-Per-Outcome Analysis
+## Cost-Per-Outcome Analysis
 
 **Goal:** find the cheapest model that maintains quality, with Pareto frontier.
 
@@ -185,7 +185,7 @@ higher quality.
 
 ---
 
-## 10.7 - Adaptive Alert Thresholds
+## Adaptive Alert Thresholds
 
 **Goal:** replace static alert thresholds with statistically-derived ones.
 
@@ -205,7 +205,7 @@ and tighten thresholds for stable ones.
 
 ---
 
-## 10.8 - ML Dashboard
+## ML Dashboard
 
 **Goal:** monitor the health of all trained ML models.
 
@@ -224,7 +224,4 @@ staleness, accuracy metrics, and health status (healthy/stale/degraded).
 
 ---
 
-End of Part 10. You've set up anomaly detection, cost forecasting, Top-K analysis,
-pattern recognition, complexity scoring, cost-per-outcome optimization, adaptive
-alert thresholds, and ML observability. Next: review **[Part 11 - Agentic Operations](./part11_agentic.md)**
-for agent lifecycle management.
+See also: [Advanced Budgets](./advanced-budgets.md) for tiered budget enforcement.

@@ -1,18 +1,17 @@
 """
 Scenario registry.
 
-Each scenario is a Python module — anywhere under this package, including in
-**category subfolders** — that defines a self-contained simulation:
+Each scenario is a Python module under this package that defines a self-contained
+simulation using local Ollama models:
 
-    NAME = "saas-support"
-    DESCRIPTION = "A SaaS support-bot org …"
+    NAME = "coding-assistant"
+    DESCRIPTION = "Local coding assistant on Ollama …"
     def run(sim):    # sim is a scenarios._base.Sim
-        ws = sim.workspace("Acme SaaS", "Support Bot")
+        ws = sim.workspace("My Org", "My Workspace")
         ...
 
-Organize scenarios however you like — e.g. ``scenarios/ollama/…`` and
-``scenarios/hosted/…``. Add a new folder with an ``__init__.py`` and drop scenario
-files in; ``discover()`` walks the whole tree recursively (sorted by dotted path).
+Add new scenarios under ``scenarios/ollama/``. ``discover()`` walks the tree
+recursively (sorted by dotted path).
 """
 
 from __future__ import annotations
@@ -22,17 +21,16 @@ import pkgutil
 from types import ModuleType
 
 
-# Subpackages that are NOT auto-run scenarios. ``labs/`` is a manual, hands-on
-# workbook whose agent scripts import optional heavy deps (openai, opentelemetry)
-# and are meant to be run by hand — never swept up by the simulator.
+# Subpackages that are NOT auto-run scenarios (safety net — labs/ was moved to
+# scripts/labs/ but the guard stays in case anything is added here by mistake).
 _SKIP_PACKAGES = {"labs"}
 
 
 def discover(category: str | None = "ollama") -> list[ModuleType]:
-    """Return scenario modules, optionally scoped to one scenario category.
+    """Return scenario modules, scoped to a category folder.
 
-    The default is local-only Ollama traffic. Pass ``category="all"`` or ``None``
-    when you intentionally want every bundled scenario.
+    The default is ``"ollama"`` (local Ollama traffic). Pass ``"all"`` or ``None``
+    to run every bundled scenario.
     """
     mods: list[ModuleType] = []
     category_filter = None if category in (None, "", "all") else category

@@ -1,15 +1,14 @@
-# Part 9 - Guardrails, Content Safety & Policy Engine
+# Guardrails & Content Safety
 
-*Prerequisite: Part 1 done. An org admin account for configuration, any workspace key for
-testing guardrail enforcement on gateway traffic.*
+Define, test, and enforce content safety policies on AI requests and responses.
+Includes custom guardrails with Python-like logic, 13 built-in content filters,
+partner integrations, a test playground, and gateway-level enforcement.
 
-RunLedger's guardrails system lets you define, test, and enforce content safety policies on
-AI requests and responses. It includes custom guardrails with Python-like logic, 13 built-in
-content filters, partner integrations, a test playground, and gateway-level enforcement.
+*Use an org admin account for configuration, any workspace key for testing.*
 
 ---
 
-## 9.1 - Built-In Content Filters
+## Built-In Content Filters
 
 **Goal:** activate zero-config content safety filters out of the box.
 
@@ -44,7 +43,7 @@ curl -s http://localhost:8201/guardrails/filters \
 
 ---
 
-## 9.2 - Custom Guardrails
+## Custom Guardrails
 
 **Goal:** create guardrails with custom Python-like logic.
 
@@ -67,7 +66,7 @@ Return values: `allow()`, `block(reason)`, `modify(texts=[], images=[], tool_cal
 
 ---
 
-## 9.3 - Guardrail Templates
+## Guardrail Templates
 
 **Goal:** use pre-built guardrail templates.
 
@@ -87,7 +86,7 @@ Select a template, customize its config, and create a guardrail from it.
 
 ---
 
-## 9.4 - Guardrail Test Playground
+## Guardrail Test Playground
 
 **Goal:** test guardrails before deploying them to production traffic.
 
@@ -119,7 +118,7 @@ curl -s http://localhost:8201/guardrails/test \
 
 ---
 
-## 9.5 - Regression Testing
+## Regression Testing
 
 **Goal:** save test cases and run them automatically when guardrails change.
 
@@ -133,7 +132,7 @@ actual vs expected decisions.
 
 ---
 
-## 9.6 - Partner Guardrail Integrations
+## Partner Guardrail Integrations
 
 **Goal:** connect third-party guardrail providers for specialized detection.
 
@@ -159,7 +158,7 @@ Partner guardrails run alongside your custom guardrails, ordered by priority.
 
 ---
 
-## 9.7 - Gateway Enforcement
+## Gateway Enforcement
 
 **Goal:** see guardrails enforced on live gateway traffic.
 
@@ -200,7 +199,7 @@ curl -s http://localhost:8210/gateway/chat/completions \
 
 ---
 
-## 9.8 - Guardrails Monitor
+## Guardrails Monitor
 
 **Goal:** see real-time guardrail activity and block rates.
 
@@ -222,7 +221,7 @@ curl -s "http://localhost:8201/guardrails/stats?hours=24" \
 
 ---
 
-## 9.9 - During-Call Mode And System Message Skip
+## During-Call Mode And System Message Skip
 
 **Goal:** run guardrails in parallel with the LLM call and skip system messages.
 
@@ -241,7 +240,7 @@ curl -s http://localhost:8201/guardrails \
 
 ---
 
-## 9.10 - Guardrail Bypass And Per-Key Config
+## Guardrail Bypass And Per-Key Config
 
 **Goal:** exempt trusted workspaces or API keys from guardrail checks.
 
@@ -252,7 +251,7 @@ curl -s http://localhost:8201/guardrails \
 
 ---
 
-## 9.11 - False Positive Feedback
+## False Positive Feedback
 
 **Goal:** mark guardrail blocks as false positives to improve metrics.
 
@@ -273,7 +272,7 @@ The false positive rate appears in `/guardrails/stats`.
 
 ---
 
-## 9.12 - Guardrail Alerts
+## Guardrail Alerts
 
 **Goal:** detect anomalies in guardrail metrics.
 
@@ -295,7 +294,7 @@ Alert types: `block_rate_spike`, `error_rate`, `latency_degradation`.
 
 ---
 
-## 9.13 - What Each Guardrail Type Is For
+## What Each Guardrail Type Is For
 
 | Type | Use it when | Risk to watch |
 |---|---|---|
@@ -309,8 +308,5 @@ Alert types: `block_rate_spike`, `error_rate`, `latency_degradation`.
 
 ---
 
-End of Part 9. You've configured content filters, created custom guardrails, tested them
-in the playground, set up regression tests, connected partner providers, verified
-gateway enforcement, configured during-call mode, managed false positives, and set up
-guardrail alerts. Next: review **[Part 5 - Governance](./part5_governance.md)** for
-the broader governance framework that guardrails plug into.
+See also: [Governance](./governance.md) for the broader governance framework
+that guardrails plug into.
