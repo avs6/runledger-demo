@@ -125,7 +125,7 @@ curl -s "http://localhost:8201/budgets/billing-summary?months=3" \
 ## Run the Simulation
 
 ```bash
-python scripts/run_demo.py full-simulate
+python simulate/full_simulate.py
 ```
 
 The `07_advanced_budgets` scenario creates a workspace with 4 budget tiers,

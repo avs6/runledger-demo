@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+labs/agents/.env
+# Local state with workspace API keys
+.localai-runledger.json
+.localai-runledger.env
+.homelab-runledger.json
+traffic/*.local.md
+traffic/*.local.json
+traffic/*.local.env

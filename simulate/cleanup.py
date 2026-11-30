@@ -4,10 +4,10 @@ Reset a running RunLedger stack to a blank slate — no residual data — before
 
 Two modes:
 
-  python scripts/cleanup.py            # default: TRUNCATE all DATA tables (fast; stack stays up)
+  python simulate/cleanup.py --runledger-dir ../runledger-community --yes            # default: TRUNCATE all DATA tables (fast; stack stays up)
                                        #   PRESERVES admin credentials + provider pricing (see KEEP)
                                        #   also flushes Redis (budget counters / queues)
-  python scripts/cleanup.py --hard     # docker compose down -v && up -d && wait healthy,
+  python simulate/cleanup.py --runledger-dir ../runledger-community --yes --hard     # docker compose down -v && up -d && wait healthy,
                                        #   then remove the startup-seeded default org/user/key
                                        #   wipes ALL volumes (Postgres, Redis, Qdrant, memory-db,
                                        #   Kùzu, skills) AND leaves zero orgs / users / keys
@@ -22,24 +22,32 @@ admin + base provider pricing on boot; the hard reset **removes that seeded org 
 so nothing is left, while **keeping the provider pricing** (so you don't lose provider profiles).
 Bootstrap or run `full_simulate.py` afterwards to create a fresh admin.
 
-Run from the repo root (or anywhere — the script locates the compose file).
+This is the only demo tool that touches the database directly, and only to wipe a
+throwaway LOCAL stack: it runs psql/redis-cli inside the stack's own containers with
+`docker compose exec`. It refuses non-local API URLs and remote Docker daemons, and needs
+--yes. The simplest reset is still `docker compose down -v` in the RunLedger checkout.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _local import require_local  # noqa: E402,F401  (re-exported for full_simulate)
+
 # Force UTF-8 so the Unicode console output (→ ✓) never crashes on a non-UTF-8 host
 # console (e.g. Windows cp1252).
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-REPO = Path(__file__).resolve().parent.parent
+# The RunLedger checkout whose docker-compose.yml runs the stack (set by main()).
+REPO = Path(os.environ.get("RUNLEDGER_DIR", "../runledger-community")).resolve()
 PG = "runledger-postgres"
 REDIS = "runledger-redis"
 
@@ -54,6 +62,13 @@ KEEP_PRICING = (
 KEEP_IDENTITY = (
     "users", "tenants", "workspaces", "tenant_users", "workspace_users", "api_keys",
 )
+
+
+def set_repo(path: str) -> None:
+    global REPO
+    REPO = Path(path).resolve()
+    if not (REPO / "docker-compose.yml").exists():
+        sys.exit(f"{REPO} has no docker-compose.yml; pass --runledger-dir <RunLedger checkout>")
 
 
 def _truncate_sql(keep: tuple[str, ...]) -> str:
@@ -126,7 +141,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Reset RunLedger to a blank slate.")
     ap.add_argument("--hard", action="store_true", help="down -v + up (wipe every volume)")
     ap.add_argument("--base-url", default="http://localhost:8201", help="API base URL for --hard health wait")
+    ap.add_argument(
+        "--runledger-dir",
+        default=os.environ.get("RUNLEDGER_DIR", "../runledger-community"),
+        help="RunLedger checkout that holds docker-compose.yml (env RUNLEDGER_DIR)",
+    )
+    ap.add_argument("--yes", action="store_true", help="confirm: wipe this local stack's data")
     args = ap.parse_args()
+    set_repo(args.runledger_dir)
+    require_local(args.base_url, "reset the stack")
+    if not args.yes:
+        sys.exit("cleanup wipes every data table of the local stack; re-run with --yes")
     if args.hard:
         hard_reset(args.base_url)
     else:

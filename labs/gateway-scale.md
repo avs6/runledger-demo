@@ -18,7 +18,7 @@ Validate gateway benchmarking, pass-through analytics, and multi-region routing.
 ## Drive Benchmark Traffic
 
 ```bash
-python scripts/bench/run_benchmark.py \
+python ../runledger-community/scripts/ops/bench/run_benchmark.py \
   --base-url http://localhost:8201 \
   --api-key rl_... \
   --alias chat \
@@ -29,7 +29,7 @@ python scripts/bench/run_benchmark.py \
 Optional direct-provider comparison (e.g. against Ollama directly):
 
 ```bash
-python scripts/bench/run_benchmark.py \
+python ../runledger-community/scripts/ops/bench/run_benchmark.py \
   --base-url http://localhost:8201 \
   --api-key rl_... \
   --alias chat \
@@ -42,7 +42,7 @@ python scripts/bench/run_benchmark.py \
 ## Inspect Benchmark Results
 
 ```bash
-python scripts/bench/report.py \
+python ../runledger-community/scripts/ops/bench/report.py \
   --base-url http://localhost:8201 \
   --api-key rl_... \
   --days 7

@@ -7,15 +7,15 @@ traffic lands through `/ingest/v1/batch`.
 
 ## Default demo mode
 
-`run_demo.py full-simulate` defaults to local-only Ollama scenarios and a 3x
+`simulate/full_simulate.py` defaults to local-only Ollama scenarios and a 3x
 traffic multiplier:
 
 ```bash
-python scripts/run_demo.py full-simulate
+python simulate/full_simulate.py
 ```
 
 That creates four org/workspace pairs and roughly 1,770 synthetic local-model runs.
-It imports `scripts/configs/pricing.yaml`, which is intentionally Ollama-only, so the demo
+It imports `configs/pricing.yaml`, which is intentionally Ollama-only, so the demo
 does not need OpenAI, Anthropic, Gemini, or any other hosted-provider key.
 
 Default simulator logins:
@@ -28,12 +28,12 @@ Default simulator logins:
 Use these only when you intentionally want broader coverage:
 
 ```bash
-python scripts/run_demo.py full-simulate -- --traffic-multiplier 5
-python scripts/run_demo.py full-simulate -- --scenario-set all
+python simulate/full_simulate.py --traffic-multiplier 5
+python simulate/full_simulate.py --scenario-set all
 ```
 
 This is the primary automated demo profile. The manual labs remain separate on
-purpose, and the quick REST-only seed is available from `run_demo.py seed-demo`
+purpose, and the quick REST-only seed is available from `simulate/seed_demo.py`
 when you want the canonical HomeLab + LocalAIAgentStack foundation quickly.
 
 For presenter-friendly paths after seeding, use:
@@ -77,7 +77,7 @@ tool can be routed through the Gateway.
 
 ## Writing a scenario
 
-Create a file in any folder, usually under `scripts/core/scenarios/ollama/`:
+Create a file in any folder, usually under `simulate/scenarios/ollama/`:
 
 ```python
 from scenarios._base import Sim

@@ -54,7 +54,7 @@ Log in as `admin@runledger.local / runledger`.
 ### Set up the lab environment
 
 ```bash
-cd scripts/labs/agents
+cd labs/agents
 python -m venv .venv
 pip install -e "../../../packages/sdk[openai]"
 pip install -r requirements.txt
@@ -72,7 +72,7 @@ cp .env.example .env
 Or run the automated seed instead:
 
 ```bash
-python scripts/run_demo.py seed-demo
+python simulate/seed_demo.py
 ```
 
 ### Import pricing

@@ -201,7 +201,7 @@ def post_json(url: str, key: str, payload: dict[str, Any]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate LocalAI OTLP traffic into RunLedger.")
-    parser.add_argument("--state-file", default="scripts/.localai-runledger.json")
+    parser.add_argument("--state-file", default=".localai-runledger.json")
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--workspace", default="OpenWebUI")
     parser.add_argument("--source", default="localai-otlp")

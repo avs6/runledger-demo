@@ -22,7 +22,7 @@ from types import ModuleType
 
 
 # Subpackages that are NOT auto-run scenarios (safety net — labs/ was moved to
-# scripts/labs/ but the guard stays in case anything is added here by mistake).
+# labs/ but the guard stays in case anything is added here by mistake).
 _SKIP_PACKAGES = {"labs"}
 
 

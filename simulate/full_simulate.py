@@ -2,21 +2,21 @@
 """
 Populate a whole RunLedger cluster from the REST API by running every scenario.
 
-By default it first resets the stack to a blank slate (truncate), then bootstraps a
-platform admin and runs every scenario under ``scripts/core/scenarios/`` — each creates its
-own org + workspace and fills it with runs, gateway routes, budgets, outcomes, scores,
-and alerts, exactly as a real client would.
+Signs in as the platform admin you created at /setup, then runs every scenario under
+``simulate/scenarios/``: each creates its own org + workspace and fills it with runs,
+gateway routes, budgets, outcomes, scores and alerts through the public API, exactly as a
+real client would. It never resets anything unless you ask.
 
-    python scripts/run_demo.py full-simulate
-    python scripts/run_demo.py full-simulate -- --hard-clean
-    python scripts/run_demo.py full-simulate -- --no-clean
-    python scripts/run_demo.py full-simulate -- --scenario-set all
-    python scripts/run_demo.py full-simulate -- --traffic-multiplier 5
+    python simulate/full_simulate.py
+    python simulate/full_simulate.py --scenario-set all --traffic-multiplier 5
+    python simulate/full_simulate.py --clean --runledger-dir ../runledger-community
+    python simulate/full_simulate.py --hard-clean --runledger-dir ../runledger-community
 
-The default clean preserves your admin login + provider pricing; --hard-clean removes every
-org / user / key too (provider pricing is kept). A fresh admin is bootstrapped either way.
+--clean truncates the data tables first (keeps logins and pricing); --hard-clean wipes
+every volume. Both are local-only (see cleanup.py). After --hard-clean, finish /setup
+again before the simulation signs in.
 
-Requires the stack to be running (`docker compose up -d`).
+Requires a running RunLedger whose /setup is finished.
 """
 
 from __future__ import annotations
@@ -359,7 +359,6 @@ def _seed_demo_breadth(ws) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Simulate a full RunLedger cluster via the API.")
     ap.add_argument("--base-url", default="http://localhost:8201")
-    ap.add_argument("--admin-secret", default="runledger-admin")
     ap.add_argument("--admin-email", default="admin@runledger.local")
     ap.add_argument("--admin-password", default="runledger")
     ap.add_argument("--org-name", default="RunLedger", help="name for the default (platform) org")
@@ -381,26 +380,35 @@ def main() -> None:
         help="also seed Kafka/Redpanda export configs for live streaming demos",
     )
     clean = ap.add_mutually_exclusive_group()
-    clean.add_argument("--no-clean", action="store_true", help="don't reset first")
     clean.add_argument(
-        "--hard-clean", action="store_true", help="wipe every volume before simulating"
+        "--clean", action="store_true", help="truncate data tables first (local stacks only)"
+    )
+    clean.add_argument(
+        "--hard-clean", action="store_true", help="wipe every volume first (local stacks only)"
+    )
+    ap.add_argument(
+        "--runledger-dir",
+        default=None,
+        help="RunLedger checkout with docker-compose.yml, for --clean / --hard-clean",
     )
     args = ap.parse_args()
 
-    # 1. Reset to a blank slate.
-    if args.hard_clean:
-        cleanup.hard_reset(args.base_url)
-    elif not args.no_clean:
+    # 1. Optional reset (never by default).
+    if args.clean or args.hard_clean:
+        cleanup.set_repo(args.runledger_dir or str(cleanup.REPO))
+        cleanup.require_local(args.base_url, "reset the stack")
+        if args.hard_clean:
+            cleanup.hard_reset(args.base_url)
+            sys.exit("Stack wiped. Finish /setup in the dashboard, then run full_simulate.py again.")
         cleanup.truncate()
 
     # 2. Connect + bootstrap.
     sim = Sim(
         args.base_url,
-        args.admin_secret,
         traffic_multiplier=max(1, args.traffic_multiplier),
     )
     sim.wait_healthy()
-    say("\n→ bootstrapping platform admin", "b")
+    say("\n→ signing in as the platform admin", "b")
     sim.bootstrap(args.admin_email, args.admin_password, args.org_name)
 
     # 2b. Import the simulation pricing catalog (prices local Ollama models too) so the

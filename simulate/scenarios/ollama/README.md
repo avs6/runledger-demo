@@ -1,8 +1,8 @@
 # Ollama scenarios
 
-These scenarios show local-model FinOps: Ollama traffic is assigned internal pricing from `scripts/configs/pricing.yaml`, so local inference still appears in cost, budget, and ROI views.
+These scenarios show local-model FinOps: Ollama traffic is assigned internal pricing from `configs/pricing.yaml`, so local inference still appears in cost, budget, and ROI views.
 
-They are auto-discovered by `run_demo.py full-simulate`:
+They are auto-discovered by `simulate/full_simulate.py`:
 
 - `01_coding_assistant.py` — local coding assistant with GPU-spend budgets, compiler/tool filtering/skill injection, intelligent routing, and bug-resolved outcomes.
 - `02_local_rag.py` — local RAG with generation-vs-embedding cost split.

@@ -6,8 +6,8 @@ data or external model credentials.
 
 Recommended setup:
 
-1. Reset: `python scripts/run_demo.py cleanup`
-2. Seed: `python scripts/run_demo.py full-simulate` for the richest story.
+1. Reset: `python simulate/cleanup.py --yes (or docker compose down -v)`
+2. Seed: `python simulate/full_simulate.py` for the richest story.
 3. Open the dashboard in this order:
    - `Dashboard`
    - `Request Flow`

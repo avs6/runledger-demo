@@ -29,9 +29,9 @@ from typing import Any
 import httpx
 import yaml
 
-# The simulation pricing catalog. Loaded from scripts/configs/pricing.yaml so the cost
+# The simulation pricing catalog. Loaded from configs/pricing.yaml so the cost
 # of every ingested run matches the catalog that full_simulate imports into RunLedger —
-# including your priced local Ollama models. Edit scripts/configs/pricing.yaml to change.
+# including your priced local Ollama models. Edit configs/pricing.yaml to change.
 PRICING_FILE = Path(__file__).resolve().parent.parent.parent / "configs" / "pricing.yaml"
 
 # (input $/1M, output $/1M) per model, and provider per model — built from the YAML.
@@ -47,7 +47,7 @@ OPTIMIZATION_TYPES: list[tuple[str, str, float]] = [
 
 
 def _load_pricing() -> None:
-    """Populate PRICING / PROVIDER_OF from scripts/configs/pricing.yaml (best-effort)."""
+    """Populate PRICING / PROVIDER_OF from configs/pricing.yaml (best-effort)."""
     try:
         doc = yaml.safe_load(PRICING_FILE.read_text(encoding="utf-8")) or {}
     except Exception:  # noqa: BLE001 — fall back to an empty catalog
@@ -1646,9 +1646,8 @@ class Workspace:
 class Sim:
     """Platform-level client: bootstrap the admin, then mint per-scenario workspaces."""
 
-    def __init__(self, base_url: str, admin_secret: str, *, traffic_multiplier: int = 1) -> None:
+    def __init__(self, base_url: str, *, traffic_multiplier: int = 1) -> None:
         self.base = base_url.rstrip("/")
-        self.admin_secret = admin_secret
         self.traffic_multiplier = max(1, traffic_multiplier)
         self.http = httpx.Client(timeout=60, follow_redirects=True)
         self.platform_key: str | None = None
@@ -1672,7 +1671,7 @@ class Sim:
         if key:
             headers["Authorization"] = f"Bearer {key}"
         if admin:
-            headers["X-Admin-Secret"] = self.admin_secret
+            raise ValueError("internal admin endpoints are not used by the demo")
         # Management endpoints are rate-limited (60/min per key); retry on 429 by waiting
         # out the sliding window so bulk seeding completes instead of dropping writes.
         for attempt in range(8):
@@ -1696,7 +1695,7 @@ class Sim:
         if key:
             headers["Authorization"] = f"Bearer {key}"
         if admin:
-            headers["X-Admin-Secret"] = self.admin_secret
+            raise ValueError("internal admin endpoints are not used by the demo")
         try:
             r = self.http.get(f"{self.base}{path}", headers=headers)
             return r.json() if r.status_code == 200 and r.content else None
@@ -1777,26 +1776,18 @@ class Sim:
 
     # ── bootstrap / orgs ─────────────────────────────────────────────────────
     def bootstrap(self, email: str, password: str, org_name: str) -> None:
-        data = self.post(
-            "/admin/bootstrap",
-            {
-                "email": email,
-                "password": password,
-                "full_name": "Platform Admin",
-                "org_name": org_name,
-            },
-            admin=True,
-            label="bootstrap",
-            # 409: this stack already has a platform admin (bootstrap is one-time); sign
-            # in with the same credentials instead.
-            expect=(200, 201, 409),
-        )
+        # The platform admin comes from the product's one-time /setup page; the demo
+        # only signs in (public API), it never calls internal bootstrap endpoints.
+        _ = org_name
         self.platform_email = email
         self.platform_password = password
-        self.platform_key = self._login(email, password).get("api_key") or data.get("api_key")
+        self.platform_key = self._login(email, password).get("api_key")
         if not self.platform_key:
-            raise SystemExit("bootstrap failed - no dashboard session api_key returned")
-        say(f"  ✓ platform admin bootstrapped ({email})", "g")
+            raise SystemExit(
+                f"sign-in as {email} failed: finish /setup in the dashboard first, "
+                "or pass --admin-email / --admin-password"
+            )
+        say(f"  ✓ signed in as the platform admin ({email})", "g")
 
     def workspace(self, org: str, name: str, *, plan: str = "growth") -> Workspace:
         """Create an org, log in as its org admin, and mint a workspace API key."""

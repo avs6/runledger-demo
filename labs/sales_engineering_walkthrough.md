@@ -23,7 +23,7 @@ By the end of the walkthrough, the audience should believe three things:
 
 ## Pre-Demo Checklist
 
-- Seed: `python scripts/run_demo.py full-simulate`
+- Seed: `python simulate/full_simulate.py`
 - Wait for the status to show `completed`.
 - Keep these tabs ready:
   - `Dashboard`

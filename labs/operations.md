@@ -36,7 +36,7 @@ docker compose exec -T runledger-postgres pg_dump -U runledger -Fc runledger > b
 
 1. Record counts for runs, routes, and budgets.
 2. Create a visible change.
-3. Run `python scripts/run_demo.py cleanup`.
+3. Run `python simulate/cleanup.py --yes (or docker compose down -v)`.
 4. Restore the dump.
 5. Restart API and workers.
 
@@ -55,14 +55,14 @@ Verify the latest ledger snapshot chain is intact after restore.
 Use the backup flow for S3-backed production snapshots. For local MinIO:
 
 ```bash
-python scripts/localai/localai_s3_backup.py ensure-bucket
-python scripts/localai/localai_s3_backup.py backup
-python scripts/localai/localai_s3_backup.py list
+python ../runledger-community/scripts/ops/backup.py ensure-bucket
+python ../runledger-community/scripts/ops/backup.py backup
+python ../runledger-community/scripts/ops/backup.py list
 ```
 
 ## Production Restore
 
-Use `scripts/restore.sh` when restoring one or more stores from backup artifacts.
+Use `../runledger-community/scripts/ops/restore.sh` when restoring one or more stores from backup artifacts.
 
 ---
 

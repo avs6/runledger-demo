@@ -63,7 +63,7 @@ def require_key() -> str:
         sys.exit(
             "RUNLEDGER_API_KEY is not set.\n"
             "  1. In the dashboard (http://localhost:3201) open Control Plane -> API Keys -> New API Key.\n"
-            "  2. Copy the key (shown once) into scripts/labs/agents/.env\n"
+            "  2. Copy the key (shown once) into labs/agents/.env\n"
             "     RUNLEDGER_API_KEY=rl_...\n"
         )
     return RUNLEDGER_API_KEY

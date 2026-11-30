@@ -28,16 +28,13 @@ docker compose ps
 ## 2. Seed the Full Demo (optional — only needed on first run or after a reset)
 
 ```powershell
-uv run --python 3.13 --with httpx scripts/core/full_simulate.py --traffic-multiplier 5
+uv run --python 3.13 --with httpx simulate/full_simulate.py --traffic-multiplier 5
 ```
 
 This takes 2–3 minutes and creates both orgs, all workspaces, ~8,000 runs with spans, tool calls, outcomes, budgets, alerts, forecasts, guardrails, agents, workflows, and more.
 
-> **Warning:** This resets all data. If you just want to add more traffic on top of existing data, pass `--no-clean`:
->
-> ```powershell
-> uv run --python 3.13 --with httpx scripts/core/full_simulate.py --traffic-multiplier 5 --no-clean
-> ```
+It adds data on top of what is there and never resets anything. To start from a blank local
+stack first, add `--clean --runledger-dir ../runledger-community` (local stacks only).
 
 ---
 
@@ -46,7 +43,7 @@ This takes 2–3 minutes and creates both orgs, all workspaces, ~8,000 runs with
 ### HomeLab / AgentTest
 
 ```powershell
-uv run --python 3.13 scripts/localai/generate_agent_traffic.py --state-file scripts/.homelab-runledger.json --workspace AgentTest --source homelab --batches 999999 --batch-size 25 --sleep 2.0
+uv run --python 3.13 traffic/generate_agent_traffic.py --state-file .homelab-runledger.json --workspace AgentTest --source homelab --batches 999999 --batch-size 25 --sleep 2.0
 ```
 
 ### LocalAIAgentStack (all 8 workspaces in parallel)
@@ -55,16 +52,16 @@ Open separate PowerShell tabs for each, or run them with `Start-Process`:
 
 ```powershell
 # SDK agent traffic
-uv run --python 3.13 scripts/localai/generate_agent_traffic.py --state-file scripts/.localai-runledger.json --workspace PythonAgents --source python --batches 999999 --batch-size 25 --sleep 2.0
-uv run --python 3.13 scripts/localai/generate_agent_traffic.py --state-file scripts/.localai-runledger.json --workspace "LiteLLM Gateway" --source litellm --batches 999999 --batch-size 25 --sleep 2.0
-uv run --python 3.13 scripts/localai/generate_agent_traffic.py --state-file scripts/.localai-runledger.json --workspace Codex --source codex --batches 999999 --batch-size 25 --sleep 2.0
-uv run --python 3.13 scripts/localai/generate_agent_traffic.py --state-file scripts/.localai-runledger.json --workspace HermesAgent --source hermes --batches 999999 --batch-size 25 --sleep 2.0
-uv run --python 3.13 scripts/localai/generate_agent_traffic.py --state-file scripts/.localai-runledger.json --workspace "Claude Desktop" --source claude --batches 999999 --batch-size 25 --sleep 2.0
+uv run --python 3.13 traffic/generate_agent_traffic.py --state-file .localai-runledger.json --workspace PythonAgents --source python --batches 999999 --batch-size 25 --sleep 2.0
+uv run --python 3.13 traffic/generate_agent_traffic.py --state-file .localai-runledger.json --workspace "LiteLLM Gateway" --source litellm --batches 999999 --batch-size 25 --sleep 2.0
+uv run --python 3.13 traffic/generate_agent_traffic.py --state-file .localai-runledger.json --workspace Codex --source codex --batches 999999 --batch-size 25 --sleep 2.0
+uv run --python 3.13 traffic/generate_agent_traffic.py --state-file .localai-runledger.json --workspace HermesAgent --source hermes --batches 999999 --batch-size 25 --sleep 2.0
+uv run --python 3.13 traffic/generate_agent_traffic.py --state-file .localai-runledger.json --workspace "Claude Desktop" --source claude --batches 999999 --batch-size 25 --sleep 2.0
 
 # OTLP trace traffic
-uv run --python 3.13 scripts/localai/generate_otlp_traffic.py --state-file scripts/.localai-runledger.json --workspace OpenWebUI --source openwebui --batches 999999 --traces 40 --sleep 2.0
-uv run --python 3.13 scripts/localai/generate_otlp_traffic.py --state-file scripts/.localai-runledger.json --workspace Langgraph --source langgraph --batches 999999 --traces 40 --sleep 2.0
-uv run --python 3.13 scripts/localai/generate_otlp_traffic.py --state-file scripts/.localai-runledger.json --workspace OpenAICodes --source openai-codes --batches 999999 --traces 40 --sleep 2.0
+uv run --python 3.13 traffic/generate_otlp_traffic.py --state-file .localai-runledger.json --workspace OpenWebUI --source openwebui --batches 999999 --traces 40 --sleep 2.0
+uv run --python 3.13 traffic/generate_otlp_traffic.py --state-file .localai-runledger.json --workspace Langgraph --source langgraph --batches 999999 --traces 40 --sleep 2.0
+uv run --python 3.13 traffic/generate_otlp_traffic.py --state-file .localai-runledger.json --workspace OpenAICodes --source openai-codes --batches 999999 --traces 40 --sleep 2.0
 ```
 
 Press **Ctrl+C** in any tab to stop that stream.
@@ -85,7 +82,7 @@ Press **Ctrl+C** in any tab to stop that stream.
 |---|---|---|
 | AgentTest | `f87ea6c4-8c08-4acd-abf9-7893b9732d3e` | `rl_test_REDACTED` |
 
-State file: `scripts/.homelab-runledger.json`
+State file: `.homelab-runledger.json`
 
 ### LocalAIAgentStack (Enterprise plan — 8 workspaces)
 
@@ -106,7 +103,7 @@ State file: `scripts/.homelab-runledger.json`
 | OpenAICodes | `de33801d-ff6b-4bc2-8863-ca9867afba50` | `rl_test_REDACTED` |
 | PythonAgents | `abd4db8e-5835-4547-84a7-2ec5dbf01de1` | `rl_test_REDACTED` |
 
-State file: `scripts/.localai-runledger.json`
+State file: `.localai-runledger.json`
 
 ### Platform Admin
 
@@ -123,8 +120,8 @@ State file: `scripts/.localai-runledger.json`
 |---|---|
 | Start stack | `docker compose up -d` |
 | Stop stack | `docker compose stop` |
-| Full reset + seed | `uv run --python 3.13 --with httpx scripts/core/full_simulate.py --traffic-multiplier 5` |
-| Add traffic (no reset) | `uv run --python 3.13 --with httpx scripts/core/full_simulate.py --traffic-multiplier 5 --no-clean` |
+| Reset + seed (local only) | `uv run --python 3.13 --with httpx simulate/full_simulate.py --traffic-multiplier 5 --clean --runledger-dir ../runledger-community` |
+| Add traffic (no reset) | `uv run --python 3.13 --with httpx simulate/full_simulate.py --traffic-multiplier 5` |
 | Continuous HomeLab traffic | See Section 3 above |
 | Rebuild containers | `docker compose build --no-cache runledger-web runledger-api` |
 | Rebuild + restart | `docker compose up -d --build runledger-web runledger-api` |
@@ -135,5 +132,6 @@ State file: `scripts/.localai-runledger.json`
 ## Notes
 
 - API keys survive container restarts (`docker compose stop` / `docker compose up -d`). They are stored in Postgres which persists in a Docker volume.
-- Running `full_simulate.py` **without** `--no-clean` truncates all data and mints new API keys — the keys in this file and the state files become stale. Either pass `--no-clean`, or re-mint keys from Settings > API Keys in the dashboard and update the state files.
+- Running `full_simulate.py --clean` truncates all data and mints new API keys, so the state files become stale. Re-mint keys from Settings > API Keys in the dashboard and update the state files.
+- The API keys that used to be listed in this file were removed from the published history; mint your own.
 - The traffic generator scripts (`generate_agent_traffic.py`, `generate_otlp_traffic.py`) use only stdlib — no `httpx` needed. The `--with httpx` flag is only required for `full_simulate.py`.

@@ -1,7 +1,7 @@
 # RunLedger lab agents — Python dependencies.
 #
 # 1) Install the RunLedger SDK from this repo (editable), with the OpenAI extra.
-#    Run this from THIS folder (scripts/labs/agents):
+#    Run this from THIS folder (labs/agents):
 #
 #        pip install -e "../../../packages/sdk[openai]"
 #

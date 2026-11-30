@@ -177,7 +177,7 @@ def make_events(batch_size: int, *, source: str) -> list[dict[str, Any]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate LocalAI/agent traffic into RunLedger.")
-    parser.add_argument("--state-file", default="scripts/.localai-runledger.json")
+    parser.add_argument("--state-file", default=".localai-runledger.json")
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--workspace", default="PythonAgents")
     parser.add_argument("--source", default="python-console")

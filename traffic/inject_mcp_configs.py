@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inject RunLedger MCP config into Claude Desktop and Codex.
 
-The script reads `scripts/.localai-runledger.json` by default and uses the
+The script reads `.localai-runledger.json` by default and uses the
 workspace-scoped keys created by `bootstrap_runledger_org.py`. Existing config
 files are backed up before modification.
 """
@@ -18,8 +18,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[2]
-BRIDGE = ROOT / "scripts" / "mcp" / "mcp_stdio_bridge.py"
+# The stdio bridge ships with the Python SDK: pip install runledger-sdk
+BRIDGE_COMMAND = "runledger"
+BRIDGE_ARGS = ["mcp-bridge"]
 
 
 def load_state(path: Path) -> dict[str, Any]:
@@ -48,8 +49,8 @@ def inject_claude(path: Path, base_url: str, api_key: str) -> None:
     doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     servers = doc.setdefault("mcpServers", {})
     servers["runledger"] = {
-        "command": "python",
-        "args": [str(BRIDGE)],
+        "command": BRIDGE_COMMAND,
+        "args": BRIDGE_ARGS,
         "env": {
             "RUNLEDGER_BASE_URL": base_url,
             "RUNLEDGER_API_KEY": api_key,
@@ -71,8 +72,8 @@ def inject_codex(path: Path, base_url: str, api_key: str) -> None:
     text = _remove_toml_table(text, "mcp_servers.runledger.env")
     block = f"""
 [mcp_servers.runledger]
-command = "python"
-args = [ "{str(BRIDGE).replace('\\', '\\\\')}" ]
+command = "{BRIDGE_COMMAND}"
+args = [ "mcp-bridge" ]
 startup_timeout_sec = 60
 
 [mcp_servers.runledger.env]
@@ -84,7 +85,7 @@ RUNLEDGER_API_KEY = "{api_key}"
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Configure local Claude Desktop and Codex MCP entries for RunLedger.")
-    parser.add_argument("--state-file", default="scripts/.localai-runledger.json")
+    parser.add_argument("--state-file", default=".localai-runledger.json")
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--claude-config", default=str(Path(os.environ["APPDATA"]) / "Claude" / "claude_desktop_config.json"))
     parser.add_argument("--codex-config", default=str(Path.home() / ".codex" / "config.toml"))

@@ -7,7 +7,7 @@ Explore what your agents did after traffic is flowing.
 Seed some traffic first:
 
 ```bash
-cd scripts/labs/agents
+cd labs/agents
 LAB_FEATURE_TAG=support-chat LAB_RUNS=40 python traffic_gen.py
 ```
 
